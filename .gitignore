@@ -15,6 +15,9 @@ yarn-error.log
 # Visual Studio Code
 .history/*
 
+# Jetbrains ide
+.idea/*
+
 # Miscellaneous
 /.angular/cache
 .sass-cache/
