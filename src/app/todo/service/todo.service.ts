@@ -1,5 +1,5 @@
-import { Injectable, inject } from '@angular/core';
-import { Todo } from '../model/todo';
+import {Injectable, inject, signal, WritableSignal, computed, Signal} from '@angular/core';
+import {Todo, TodoStatus} from '../model/todo';
 import { LoggerService } from '../../services/logger.service';
 
 let n = 1;
@@ -10,15 +10,37 @@ let n = 1;
 export class TodoService {
   private loggerService = inject(LoggerService);
 
-  private todos: Todo[] = [];
+  private todos: WritableSignal<Todo[]> = signal([]);
+
+  private todosWaiting = computed(() => this.todos().filter((todo) => todo.statut == "waiting"));
+
+  private todosInProgress = computed(() => this.todos().filter((todo) => todo.statut == "in progress"));
+
+  private todosDone = computed(() => this.todos().filter((todo) => todo.statut == "done"));
 
   /**
    * elle retourne la liste des todos
    *
    * @returns Todo[]
    */
-  getTodos(): Todo[] {
+  getTodos(): WritableSignal<Todo[]> {
     return this.todos;
+  }
+
+  getTodosWaiting(): Signal<Todo[]> {
+    return this.todosWaiting;
+  }
+
+  getTodosInProgress(): Signal<Todo[]> {
+    return this.todosInProgress;
+  }
+
+  getTodosDone(): Signal<Todo[]> {
+    return this.todosDone;
+  }
+
+  changeTodoStatus(todo: Todo, status: TodoStatus) {
+    this.todos.update((todos) => todos.map((t) => (t.id == todo.id ? {...t, statut: status} : t)));
   }
 
   /**
@@ -28,7 +50,7 @@ export class TodoService {
    *
    */
   addTodo(todo: Todo): void {
-    this.todos.push(todo);
+    this.todos.update((todos) => [...todos, {...todo, id: crypto.randomUUID()}]);
   }
 
   /**
@@ -38,12 +60,16 @@ export class TodoService {
    * @returns boolean
    */
   deleteTodo(todo: Todo): boolean {
-    const index = this.todos.indexOf(todo);
-    if (index > -1) {
-      this.todos.splice(index, 1);
-      return true;
+    const index = this.todos().indexOf(todo);
+
+    // Si le todo n'existe pas, on s'arrête tout de suite
+    if (index === -1) {
+      return false;
     }
-    return false;
+
+    this.todos.update((todos) => todos.filter((t) => t.id !== todo.id));
+
+    return true;
   }
 
   /**
