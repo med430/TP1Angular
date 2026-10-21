@@ -1,0 +1,7 @@
+.my-box {
+  border-radius: 8px;
+  border: 1px solid;
+  margin: 2px;
+  padding: 10px;
+  font-size: 0.85rem;
+}

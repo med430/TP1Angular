@@ -1,0 +1,32 @@
+<div class="bg-body-secondary p-3 rounded">
+  <h2>TTC Calculator</h2>
+  <div class="row m-4">
+    <div class="col">
+      <input [(ngModel)]="prix_ht" type="number">
+      <br/>
+      Prix HT
+    </div>
+    <div class="col">
+      <input [(ngModel)]="quantite" type="number">
+      <br/>
+      Quantité
+    </div>
+    <div class="col">
+      <input [(ngModel)]="tva" type="number">
+      <br/>
+      TVA
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col bg-primary-subtle border-primary my-box">
+      <label>Prix unitaire TTC: ${{prix_unitaire() | number: '1.2-2'}}</label>
+    </div>
+    <div class="col bg-success-subtle border-success my-box">
+      <label>Prix total TTC: ${{prix_total() | number: '1.2-2'}}</label>
+    </div>
+    <div class="col bg-danger-subtle border-danger my-box">
+      <label>Discount: ${{discount() | number: '1.2-2'}}</label>
+    </div>
+  </div>
+</div>
