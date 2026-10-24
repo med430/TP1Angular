@@ -18,7 +18,7 @@ export class DetailsCvComponent {
   private cvService = inject(CvService);
   private router = inject(Router);
   private toastr = inject(ToastrService);
-  readonly authService = inject(AuthService);
+  protected readonly isAuthenticated = inject(AuthService).isAuthenticated;
 
   /** Bound from the route param :id (needs withComponentInputBinding) */
   readonly id = input.required<string>();

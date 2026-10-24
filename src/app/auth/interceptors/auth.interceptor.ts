@@ -1,14 +1,11 @@
-import { inject } from "@angular/core";
-import { HttpInterceptorFn } from "@angular/common/http";
-import { AuthService } from "../services/auth.service";
+import { inject } from '@angular/core';
+import { HttpInterceptorFn } from '@angular/common/http';
+import { AuthService } from '../services/auth.service';
 
-export const authInterceptor: HttpInterceptorFn = (req, next) => {
-  const authService = inject(AuthService);
-
-  if (authService.isAuthenticated()) {
-    const token = localStorage.getItem("token") ?? "";
-    const authReq = req.clone({ setHeaders: { Authorization: token } });
-    return next(authReq);
+export const authInterceptor: HttpInterceptorFn = (request, next) => {
+  const token = inject(AuthService).user()?.token;
+  if (!token) {
+    return next(request);
   }
-  return next(req);
+  return next(request.clone({ setHeaders: { Authorization: token } }));
 };
