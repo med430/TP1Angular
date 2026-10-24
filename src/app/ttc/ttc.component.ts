@@ -1,31 +1,30 @@
-import {Component, computed, signal} from '@angular/core';
-import {FormsModule} from "@angular/forms";
-import {DecimalPipe} from "@angular/common";
+import { Component, computed, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { DecimalPipe } from '@angular/common';
 
 @Component({
-  imports: [
-    FormsModule,
-    DecimalPipe
-  ],
+  imports: [FormsModule, DecimalPipe],
   selector: 'app-ttc',
   styleUrl: './ttc.component.css',
   templateUrl: './ttc.component.html',
 })
 export class TtcComponent {
-  prix_ht = signal(0);
-  quantite = signal(1);
-  tva = signal(18);
+  protected prix_ht = signal(0);
+  protected quantite = signal(1);
+  protected tva = signal(18);
 
-  prix_unitaire = computed(() => this.prix_ht() * (100 + this.tva()) * 0.01);
-  prix_total = computed(() => this.prix_unitaire() * this.quantite() - this.discount());
-  discount = computed(() => {
+  protected prix_unitaire = computed(
+    () => this.prix_ht() * (1 + this.tva() / 100),
+  );
+
+  protected taux_remise = computed(() => {
     const qtt = this.quantite();
-    if (qtt < 10) {
-      return 0;
-    } else if (qtt < 16) {
-      return this.prix_unitaire() * qtt * 0.2;
-    } else {
-      return this.prix_unitaire() * qtt * 0.3;
-    }
+    if (qtt > 15) return 0.3;
+    if (qtt > 10) return 0.2;
+    return 0;
   });
+
+  protected total_brut = computed(() => this.prix_unitaire() * this.quantite());
+  protected discount = computed(() => this.total_brut() * this.taux_remise());
+  protected prix_total = computed(() => this.total_brut() - this.discount());
 }
