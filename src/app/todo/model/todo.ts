@@ -8,13 +8,3 @@ export interface Todo {
   content: string;
   status: TodoStatus;
 }
-
-export const TODO_COLUMNS = [
-  { status: 'waiting', title: 'Waiting', cssClass: 'alert-secondary' },
-  {
-    status: 'in progress',
-    title: 'In Progress Todos',
-    cssClass: 'alert-warning',
-  },
-  { status: 'done', title: 'Done Todos', cssClass: 'alert-success' },
-] as const;

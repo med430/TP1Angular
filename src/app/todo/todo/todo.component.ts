@@ -6,8 +6,18 @@ import {
   signal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { TODO_COLUMNS, TodoStatus } from '../model/todo';
+import { TodoStatus } from '../model/todo';
 import { TodoService } from '../service/todo.service';
+
+const COLUMNS = [
+  { status: 'waiting', title: 'Waiting', cssClass: 'alert-secondary' },
+  {
+    status: 'in progress',
+    title: 'In Progress Todos',
+    cssClass: 'alert-warning',
+  },
+  { status: 'done', title: 'Done Todos', cssClass: 'alert-success' },
+] as const;
 
 @Component({
   selector: 'app-todo',
@@ -20,7 +30,7 @@ export class TodoComponent {
   private todoService = inject(TodoService);
 
   protected readonly groups = this.todoService.todosByStatus;
-  protected readonly columns = TODO_COLUMNS;
+  protected readonly columns = COLUMNS;
 
   protected name = signal('');
   protected content = signal('');
