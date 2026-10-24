@@ -1,38 +1,36 @@
-import { Injectable } from '@angular/core';
+import { Injectable, computed, signal } from '@angular/core';
 import { Cv } from '../model/cv';
 
 @Injectable({
   providedIn: 'root',
 })
 export class EmbaucheService {
-  private embauchees: Cv[] = [];
+  /** Private writable state: only the service can change it */
+  #embauchees = signal<Cv[]>([]);
 
-  constructor() {}
+  /** Read-only list for consumers */
+  readonly embauchees = this.#embauchees.asReadonly();
+
+  /** Derived value, always in sync with the list */
+  readonly count = computed(() => this.#embauchees().length);
 
   /**
-   *
-   * Retourne la liste des embauchees
-   *
-   * @returns CV[]
-   *
+   * Retourne la liste des embauchees (snapshot)
+   * Kept for compatibility, prefer the `embauchees` signal.
    */
   getEmbauchees(): Cv[] {
-    return this.embauchees;
+    return this.#embauchees();
   }
 
   /**
-   *
    * Embauche une personne si elle ne l'est pas encore
    * Sinon il retourne false
-   *
-   * @param cv : Cv
-   * @returns boolean
    */
   embauche(cv: Cv): boolean {
-    if (this.embauchees.indexOf(cv) == -1) {
-      this.embauchees.push(cv);
-      return true;
+    if (this.#embauchees().some((c) => c.id === cv.id)) {
+      return false;
     }
-    return false;
+    this.#embauchees.update((list) => [...list, cv]);
+    return true;
   }
 }

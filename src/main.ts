@@ -13,6 +13,7 @@ import { ServiceWorkerModule } from "@angular/service-worker";
 import { AppComponent } from "./app/app.component";
 
 
+
 bootstrapApplication(AppComponent, {
     providers: [
         importProvidersFrom(BrowserModule, FormsModule, BrowserAnimationsModule, // required animations module
@@ -24,6 +25,7 @@ bootstrapApplication(AppComponent, {
             registrationStrategy: "registerWhenStable:30000",
         })),
         AuthInterceptorProvider,
+        
         provideHttpClient(withXhr(), withInterceptorsFromDi()),
     ]
 })
