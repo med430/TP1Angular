@@ -1,8 +1,6 @@
-import {Injectable, inject, signal, WritableSignal, computed, Signal} from '@angular/core';
-import {Todo, TodoStatus} from '../model/todo';
+import { Injectable, computed, inject, signal } from '@angular/core';
+import { TODO_STATUSES, Todo, TodoStatus } from '../model/todo';
 import { LoggerService } from '../../services/logger.service';
-
-let n = 1;
 
 @Injectable({
   providedIn: 'root',
@@ -10,72 +8,40 @@ let n = 1;
 export class TodoService {
   private loggerService = inject(LoggerService);
 
-  private todos: WritableSignal<Todo[]> = signal([]);
+  private readonly _todos = signal<Todo[]>([]);
+  readonly todos = this._todos.asReadonly();
 
-  private todosWaiting = computed(() => this.todos().filter((todo) => todo.statut == "waiting"));
+  readonly todosByStatus = computed(
+    () =>
+      Object.fromEntries(
+        TODO_STATUSES.map((status) => [
+          status,
+          this._todos().filter((todo) => todo.status === status),
+        ]),
+      ) as Record<TodoStatus, Todo[]>,
+  );
 
-  private todosInProgress = computed(() => this.todos().filter((todo) => todo.statut == "in progress"));
-
-  private todosDone = computed(() => this.todos().filter((todo) => todo.statut == "done"));
-
-  /**
-   * elle retourne la liste des todos
-   *
-   * @returns Todo[]
-   */
-  getTodos(): WritableSignal<Todo[]> {
-    return this.todos;
+  addTodo(name: string, content: string): void {
+    const todo: Todo = {
+      id: crypto.randomUUID(),
+      name,
+      content,
+      status: 'waiting',
+    };
+    this._todos.update((todos) => [...todos, todo]);
   }
 
-  getTodosWaiting(): Signal<Todo[]> {
-    return this.todosWaiting;
+  changeStatus(id: string, status: TodoStatus): void {
+    this._todos.update((todos) =>
+      todos.map((todo) => (todo.id === id ? { ...todo, status } : todo)),
+    );
   }
 
-  getTodosInProgress(): Signal<Todo[]> {
-    return this.todosInProgress;
+  deleteTodo(id: string): void {
+    this._todos.update((todos) => todos.filter((todo) => todo.id !== id));
   }
 
-  getTodosDone(): Signal<Todo[]> {
-    return this.todosDone;
-  }
-
-  changeTodoStatus(todo: Todo, status: TodoStatus) {
-    this.todos.update((todos) => todos.map((t) => (t.id == todo.id ? {...t, statut: status} : t)));
-  }
-
-  /**
-   *Elle permet d'ajouter un todo
-   *
-   * @param todo: Todo
-   *
-   */
-  addTodo(todo: Todo): void {
-    this.todos.update((todos) => [...todos, {...todo, id: crypto.randomUUID()}]);
-  }
-
-  /**
-   * Delete le todo s'il existe
-   *
-   * @param todo: Todo
-   * @returns boolean
-   */
-  deleteTodo(todo: Todo): boolean {
-    const index = this.todos().indexOf(todo);
-
-    // Si le todo n'existe pas, on s'arrête tout de suite
-    if (index === -1) {
-      return false;
-    }
-
-    this.todos.update((todos) => todos.filter((t) => t.id !== todo.id));
-
-    return true;
-  }
-
-  /**
-   * Logger la liste des todos
-   */
-  logTodos() {
-    this.loggerService.logger(this.todos);
+  logTodos(): void {
+    this.loggerService.logger(this._todos());
   }
 }

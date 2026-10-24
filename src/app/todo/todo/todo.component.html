@@ -1,29 +1,36 @@
-<div class="col">
-  <div class="d-flex align-items-center gap-2 mb-3">
-    <input [(ngModel)]="todo.name" type="text" class="form-control" placeholder="name">
-    <input [(ngModel)]="todo.content" type="text" class="form-control" placeholder="content">
-    <button (click)="addTodo()" [disabled]="!todo.name.trim() || !todo.content.trim()"
-    class="btn btn-primary m-2 bg-danger">add</button>
+<div class="alert alert-info">
+  <div class="row g-2">
+    <div class="col">
+      <input [(ngModel)]="name" type="text" class="form-control form-control-sm" placeholder="name" />
+    </div>
+    <div class="col">
+      <input [(ngModel)]="content" type="text" class="form-control form-control-sm" placeholder="content" />
+    </div>
+    <div class="col-auto">
+      <button (click)="addTodo()" [disabled]="!canAdd()" class="btn btn-danger btn-sm">add</button>
+    </div>
   </div>
-  <div class="row" cdkDropListGroup>
-    @for (col of columns; track col) {
-      <div class="col text-center bg-{{col.priority}}-subtle"
-        cdkDropList
-        [cdkDropListData]="col.status"
-        (cdkDropListDropped)="onDrop($event)"
-      >
-        <label class="m-3">{{col.name}}</label>
-        <ul class="list-group m-1">
-          @for (todo of col.status == 'waiting' ? todosWaiting() : col.status == 'in progress' ? todosInProgress() : todosDone(); track todo) {
-            <li class="list-group-item bg-primary-subtle"
-              cdkDrag
-              [cdkDragData]="todo"
+
+  <div class="row g-0 mt-2">
+    @for (column of columns; track column.status) {
+      <div class="col alert mb-0 rounded-0" [class]="column.cssClass">
+        <h2>{{ column.title }}</h2>
+
+        @for (todo of groups()[column.status]; track todo.id) {
+          <div class="mb-2">
+            <i (click)="deleteTodo(todo.id)" class="fa fa-trash float-end" aria-hidden="true"></i>
+            <small>{{ todo.name }} {{ todo.content }}</small>
+            <select
+              class="form-control form-control-sm"
+              [ngModel]="todo.status"
+              (ngModelChange)="move(todo.id, $event)"
             >
-              {{todo.name}} : {{todo.content}}
-              <i (click)="deleteTodo(todo)" class="fa fa-trash" aria-hidden="true"></i>
-            </li>
-          }
-        </ul>
+              @for (option of columns; track option.status) {
+                <option [value]="option.status">{{ option.status }}</option>
+              }
+            </select>
+          </div>
+        }
       </div>
     }
   </div>
