@@ -1,7 +1,7 @@
 import {Directive, signal} from '@angular/core';
 
 @Directive({
-  selector: 'input[appRainbow], textarea[appRainbow',
+  selector: 'input[appRainbow], textarea[appRainbow]',
   host: {
     '[style.color]': 'color()',
     '[style.border-color]': 'color()',
