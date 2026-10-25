@@ -1,7 +1,7 @@
 <!-- <pre *ngFor="let todo of todos">
 {{ todo | json}}
 </pre> -->
-@for (todo of todos$ | async; track todo) {
+@for (todo of todos$ | async; track todo.id) {
   <pre>
     {{ todo | json}}
   </pre>
