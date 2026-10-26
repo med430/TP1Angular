@@ -1,37 +1,37 @@
-import { Routes } from "@angular/router";
-import { TodoComponent } from "./todo/todo/todo.component";
-import { MiniWordComponent } from "./directives/mini-word/mini-word.component";
-import { ColorComponent } from "./components/color/color.component";
-import { FrontComponent } from "./templates/front/front.component";
-import { AdminComponent } from "./templates/admin/admin.component";
-import { LoginComponent } from "./auth/login/login.component";
-import { NF404Component } from "./components/nf404/nf404.component";
-import { authGuard } from "./auth/guards/auth.guard";
-import { AddCvComponent } from "./cv/add-cv/add-cv.component";
-import { CvComponent } from "./cv/cv/cv.component";
-import { DetailsCvComponent } from "./cv/details-cv/details-cv.component";
-import { RhComponent } from "./optimizationPattern/rh/rh.component";
-import {TtcComponent} from "./ttc/ttc.component";
+import { Routes } from '@angular/router';
+import { TodoComponent } from './todo/todo/todo.component';
+import { MiniWordComponent } from './directives/mini-word/mini-word.component';
+import { ColorComponent } from './components/color/color.component';
+import { FrontComponent } from './templates/front/front.component';
+import { AdminComponent } from './templates/admin/admin.component';
+import { LoginComponent } from './auth/login/login.component';
+import { NF404Component } from './components/nf404/nf404.component';
+import { authGuard } from './auth/guards/auth.guard';
+import { AddCvComponent } from './cv/add-cv/add-cv.component';
+import { CvComponent } from './cv/cv/cv.component';
+import { DetailsCvComponent } from './cv/details-cv/details-cv.component';
+import { RhComponent } from './optimizationPattern/rh/rh.component';
+import { TtcComponent } from './ttc/ttc.component';
 
 export const routes: Routes = [
-  { path: "login", component: LoginComponent },
-  { path: "rh", component: RhComponent },
-  { path: "cv", component: CvComponent },
-  { path: "cv/add", component: AddCvComponent, canActivate: [authGuard] },
-  { path: "cv/:id", component: DetailsCvComponent },
+  { path: 'login', component: LoginComponent },
+  { path: 'rh', component: RhComponent },
+  { path: 'cv', component: CvComponent },
+  { path: 'cv/add', component: AddCvComponent, canActivate: [authGuard] }, // cette route affiche AddCvComponent mais seulement si le guard authGuard l'autorise çàd on branche le guard
+  { path: 'cv/:id', component: DetailsCvComponent },
   {
-    path: "",
+    path: '',
     component: FrontComponent,
     children: [
-      { path: "todo", component: TodoComponent },
-      { path: "word", component: MiniWordComponent },
-      { path: "ttc", component: TtcComponent },
+      { path: 'todo', component: TodoComponent },
+      { path: 'word', component: MiniWordComponent },
+      { path: 'ttc', component: TtcComponent },
     ],
   },
   {
-    path: "admin",
+    path: 'admin',
     component: AdminComponent,
-    children: [{ path: "color", component: ColorComponent }],
+    children: [{ path: 'color', component: ColorComponent }],
   },
-  { path: "**", component: NF404Component },
+  { path: '**', component: NF404Component },
 ];
