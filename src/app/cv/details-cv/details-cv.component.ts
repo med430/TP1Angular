@@ -1,4 +1,5 @@
-import { Component, OnInit } from '@angular/core';
+import { Component } from '@angular/core';
+import { EMPTY, Observable, catchError, switchMap } from 'rxjs';
 import { Cv } from '../model/cv';
 import { CvService } from '../services/cv.service';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -11,38 +12,42 @@ import { AuthService } from '../../auth/services/auth.service';
   templateUrl: './details-cv.component.html',
   styleUrls: ['./details-cv.component.css'],
 })
-export class DetailsCvComponent implements OnInit {
-  cv: Cv | null = null;
+export class DetailsCvComponent {
+  readonly cv$: Observable<Cv>;
+
   constructor(
     private cvService: CvService,
     private router: Router,
     private activatedRoute: ActivatedRoute,
     private toastr: ToastrService,
     public authService: AuthService
-  ) {}
+  ) {
+    this.cv$ = this.activatedRoute.paramMap.pipe(
+      switchMap((params) => {
+        const id = Number(params.get('id'));
 
-  ngOnInit() {
-    const id = this.activatedRoute.snapshot.params['id'];
-    this.cvService.getCvById(+id).subscribe({
-        next: (cv) => {
-          this.cv = cv;
-        },
-        error: (e) => {
-          this.router.navigate([APP_ROUTES.cv]);
-        },
-      });
-  }
-  deleteCv(cv: Cv) {
-    this.cvService.deleteCvById(cv.id).subscribe({
-      next: () => {
-        this.toastr.success(`${cv.name} supprimé avec succès`);
-        this.router.navigate([APP_ROUTES.cv]);
-      },
-      error: () => {
-        this.toastr.error(
-          `Problème avec le serveur veuillez contacter l'admin`
+        return this.cvService.getCvById(id).pipe(
+          catchError(() => {
+            this.toastr.error('Impossible de charger ce CV.');
+            void this.router.navigate([APP_ROUTES.cv]);
+            return EMPTY;
+          })
         );
-      },
+      })
+    );
+  }
+
+  deleteCv(cv: Cv): void {
+    this.cvService.deleteCvById(cv.id).pipe(
+      catchError(() => {
+        this.toastr.error(
+          `Probl\u00e8me avec le serveur veuillez contacter l'admin`
+        );
+        return EMPTY;
+      })
+    ).subscribe(() => {
+      this.toastr.success(`${cv.name} supprim\u00e9 avec succ\u00e8s`);
+      void this.router.navigate([APP_ROUTES.cv]);
     });
   }
 }
