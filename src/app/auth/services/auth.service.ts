@@ -1,4 +1,4 @@
-import { Injectable, computed, inject, signal } from '@angular/core';
+import { Injectable, computed, effect, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
 import { CredentialsDto } from '../dto/credentials.dto';
@@ -18,10 +18,21 @@ export class AuthService {
   readonly user = this.#user.asReadonly();
   readonly isAuthenticated = computed(() => this.#user() !== null);
 
+  constructor() {
+    effect(() => {
+      const user = this.#user();
+      if (user) {
+        localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(user));
+      } else {
+        localStorage.removeItem(USER_STORAGE_KEY);
+      }
+    });
+  }
+
   login(credentials: CredentialsDto): Observable<LoginResponseDto> {
     return this.http.post<LoginResponseDto>(API.login, credentials).pipe(
       tap((response) =>
-        this.saveUser({
+        this.#user.set({
           id: response.userId,
           email: credentials.email,
           token: response.id,
@@ -31,13 +42,7 @@ export class AuthService {
   }
 
   logout(): void {
-    localStorage.removeItem(USER_STORAGE_KEY);
     this.#user.set(null);
-  }
-
-  private saveUser(user: ConnectedUser): void {
-    localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(user));
-    this.#user.set(user);
   }
 
   private restoreUser(): ConnectedUser | null {
