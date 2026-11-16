@@ -67,6 +67,8 @@
           routerLinkActive="active text-primary"
           >Rh</a>
         <a class="nav-link" [routerLink]="['ttc']" routerLinkActive="active text-primary">Ttc</a>
+        <a class="nav-link" [routerLink]="['currency']" routerLinkActive="active text-primary">Currency</a>
+        <a class="nav-link" [routerLink]="['products-filter']" routerLinkActive="active text-primary">Products</a>
         @if (isAuthenticated()) {
           <span class="navbar-text ms-3">{{ user()?.email }}</span>
           <a class="nav-link" role="button" (click)="logout()">Logout</a>
