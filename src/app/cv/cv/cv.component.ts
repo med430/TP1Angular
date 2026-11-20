@@ -7,6 +7,7 @@ import { ListComponent } from "../list/list.component";
 import { CvCardComponent } from "../cv-card/cv-card.component";
 import { EmbaucheComponent } from "../embauche/embauche.component";
 import { UpperCasePipe, DatePipe } from "@angular/common";
+import {EmbaucheService} from "../services/embauche.service";
 
 @Component({
   selector: "app-cv",
@@ -19,6 +20,9 @@ export class CvComponent {
   private logger = inject(LoggerService);
   private toastr = inject(ToastrService);
   private cvService = inject(CvService);
+
+  private embaucheService = inject(EmbaucheService);
+  readonly hasEmbauchees = computed(() => this.embaucheService.embauchees().length > 0);
 
   private cvsResource = this.cvService.getCvsResource();
 
