@@ -1,0 +1,15 @@
+<div class="row">
+  <div class="col-12" [class.col-md-5]="hasDetail()">
+    @if (isLoading()) {
+      <div class="alert alert-info">Chargement...</div>
+    }
+    <app-list [cvs]="cvs()" (selectCv)="onSelectCv($event)"></app-list>
+  </div>
+
+  <div class="col-12 col-md-7" [class.d-none]="!hasDetail()">
+    <router-outlet
+      (activate)="hasDetail.set(true)"
+      (deactivate)="hasDetail.set(false)"
+    ></router-outlet>
+  </div>
+</div>

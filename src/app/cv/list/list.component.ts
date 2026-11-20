@@ -1,7 +1,8 @@
-import { Component, ChangeDetectionStrategy, input } from "@angular/core";
+import { Component, ChangeDetectionStrategy, input, output } from "@angular/core";
 import { Cv } from "../model/cv";
 import { NgClass } from "@angular/common";
 import { ItemComponent } from "../item/item.component";
+
 
 @Component({
   selector: "app-list",
@@ -12,4 +13,6 @@ import { ItemComponent } from "../item/item.component";
 })
 export class ListComponent {
   readonly cvs = input<Cv[] | null>([]);
+
+  readonly selectCv = output<Cv>();
 }
