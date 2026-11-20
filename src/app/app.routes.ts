@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { FrontComponent } from './templates/front/front.component';
-
+import { MasterDetailsCvComponent } from './cv/master-details-cv/master-details-cv.component';
+import {DetailsCvComponent} from "./cv/details-cv/details-cv.component";
 export const routes: Routes = [
   {
     path: 'login',
@@ -77,6 +78,13 @@ export const routes: Routes = [
       import('./cv/autocomplete/autocomplete.component').then(
         (m) => m.AutocompleteComponent,
       ),
+  },
+  {
+    path: 'master-details-cv',
+    component: MasterDetailsCvComponent,
+    children: [
+      { path: ':id', component: DetailsCvComponent },
+    ],
   },
   {
     path: '**',

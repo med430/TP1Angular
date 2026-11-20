@@ -70,7 +70,7 @@
         <a class="nav-link" [routerLink]="['currency']" routerLinkActive="active text-primary">Currency</a>
         <a class="nav-link" [routerLink]="['products-filter']" routerLinkActive="active text-primary">Products</a>
         <a class="nav-link" [routerLink]="['autocomplete']" routerLinkActive="active text-primary">Autocomplete</a>
-
+        <a class="nav-link" [routerLink]="['master-details-cv']" routerLinkActive="active text-primary">Master Details</a>
         @if (isAuthenticated()) {
           <span class="navbar-text ms-3">{{ user()?.email }}</span>
           <a class="nav-link" role="button" (click)="logout()">Logout</a>
