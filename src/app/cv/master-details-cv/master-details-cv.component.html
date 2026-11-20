@@ -9,7 +9,7 @@
   <div class="col-12 col-md-7" [class.d-none]="!hasDetail()">
     <router-outlet
       (activate)="hasDetail.set(true)"
-      (deactivate)="hasDetail.set(false)"
+      (deactivate)="onDetailClosed()"
     ></router-outlet>
   </div>
 </div>

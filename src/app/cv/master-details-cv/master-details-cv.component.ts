@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy, inject, signal } from '@angular/core';
+import { Component, ChangeDetectionStrategy, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterOutlet } from '@angular/router';
 import { CvService } from '../services/cv.service';
 import { ListComponent } from '../list/list.component';
@@ -16,10 +16,19 @@ export class MasterDetailsCvComponent {
   private router = inject(Router);
   private activatedRoute = inject(ActivatedRoute);
 
-  readonly cvs = this.cvService.cvs;
-  readonly isLoading = this.cvService.isLoading;
+  private cvsResource = this.cvService.getCvsResource();
+
+  readonly isLoading = this.cvsResource.isLoading;
+  readonly cvs = computed(() =>
+    this.cvsResource.error() ? this.cvService.getFakeCvs() : this.cvsResource.value()
+  );
 
   readonly hasDetail = signal(false);
+
+  onDetailClosed() {
+    this.hasDetail.set(false);
+    this.cvsResource.reload();
+  }
 
   onSelectCv(cv: Cv) {
     this.router.navigate([cv.id], { relativeTo: this.activatedRoute });
