@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy, inject } from "@angular/core";
+import {Component, ChangeDetectionStrategy, inject, effect, computed} from "@angular/core";
 import { LoggerService } from "../../services/logger.service";
 import { ToastrService } from "ngx-toastr";
 import { CvService } from "../services/cv.service";
@@ -20,13 +20,25 @@ export class CvComponent {
   private toastr = inject(ToastrService);
   private cvService = inject(CvService);
 
-  readonly cvs = this.cvService.cvs;
+  private cvsResource = this.cvService.getCvsResource();
+
+  readonly isLoading = this.cvsResource.isLoading;
+  readonly cvs = computed(() =>
+    this.cvsResource.error() ? this.cvService.getFakeCvs() : this.cvsResource.value()
+  );
   readonly selectedCv = this.cvService.selectedCv;
-  readonly isLoading = this.cvService.isLoading;
 
   date = new Date();
 
   constructor() {
+    effect(() => {
+      if (this.cvsResource.error()) {
+        this.toastr.error(`
+          Attention!! Les données sont fictives, problème avec le serveur.
+          Veuillez contacter l'admin.`);
+      }
+    });
+
     this.logger.logger("je suis le cvComponent");
     this.toastr.info("Bienvenu dans notre CvTech");
   }
