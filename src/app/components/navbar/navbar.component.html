@@ -72,6 +72,7 @@
           routerLinkActive="active text-primary"
           >Rh</a
         >
+        <a class="nav-link" [routerLink]="['master-details-cv']" routerLinkActive="active text-primary">Master Details</a>
         <a
           *ngIf="!authService.isAuthenticated()"
           class="nav-link"

@@ -1,0 +1,21 @@
+<div class="row">
+  <!-- MASTER : la liste -->
+  <div class="col-4">
+    <ul class="list-group">
+      <li
+        *ngFor="let cv of cvs$ | async"
+        class="list-group-item"
+        role="button"
+        [routerLink]="[cv.id]"
+        routerLinkActive="active"
+      >
+        {{ cv.firstname }} {{ cv.name }}
+      </li>
+    </ul>
+  </div>
+
+  <!-- DETAIL : la route fille s'affiche ici -->
+  <div class="col-8">
+    <router-outlet></router-outlet>
+  </div>
+</div>

@@ -52,6 +52,7 @@ import { ServiceWorkerModule } from "@angular/service-worker";
 import { AutocompleteComponent } from "./cv/autocomplete/autocomplete.component";
 import { SliderComponent } from "./rxjs/slider/slider.component";
 import {Rainbow} from "./directives/rainbow";
+import { MasterDetailsCvComponent } from './cv/master-details-cv/master-details-cv.component';
 
 @NgModule({
   declarations: [
@@ -92,6 +93,7 @@ import {Rainbow} from "./directives/rainbow";
     UserListComponent,
     ProductsComponent,
     Rainbow,
+    MasterDetailsCvComponent,
   ],
   bootstrap: [AppComponent],
   imports: [
