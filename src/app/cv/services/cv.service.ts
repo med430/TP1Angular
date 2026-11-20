@@ -76,13 +76,27 @@ export class CvService {
 
   selectByName(name: string) {
     const search = `{"where":{"name":{"like":"%${name}%"}}}`;
-    const params = new HttpParams().set("filter", search);
+    const params = new HttpParams().set('filter', search);
     return this.http.get<Cv[]>(API.cv, { params });
   }
 
   selectByProperty(property: string, value: string) {
     const search = `{"where":{"${property}":"${value}"}}`;
-    const params = new HttpParams().set("filter", search);
+    const params = new HttpParams().set('filter', search);
     return this.http.get<Cv[]>(API.cv, { params });
+  }
+  getSearchRequest(name: string) {
+    const filter = JSON.stringify({
+      where: {
+        name: {
+          like: `%${name}%`,
+        },
+      },
+    });
+
+    return {
+      url: API.cv,
+      params: { filter },
+    };
   }
 }
