@@ -78,22 +78,6 @@ export const routes: Routes = [
       ),
   },
   {
-    path: 'master-details-cv',
-    loadComponent: () =>
-      import('./cv/master-details-cv/master-details-cv.component').then(
-        (m) => m.MasterDetailsCvComponent,
-      ),
-    children: [
-      {
-        path: ':id',
-        loadComponent: () =>
-          import('./cv/details-cv/details-cv.component').then(
-            (m) => m.DetailsCvComponent,
-          ),
-      },
-    ],
-  },
-  {
     path: '**',
     loadComponent: () =>
       import('./components/nf404/nf404.component').then(
