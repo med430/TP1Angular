@@ -1,7 +1,5 @@
 import { Routes } from '@angular/router';
 import { FrontComponent } from './templates/front/front.component';
-import { MasterDetailsCvComponent } from './cv/master-details-cv/master-details-cv.component';
-import {DetailsCvComponent} from "./cv/details-cv/details-cv.component";
 export const routes: Routes = [
   {
     path: 'login',
@@ -81,9 +79,18 @@ export const routes: Routes = [
   },
   {
     path: 'master-details-cv',
-    component: MasterDetailsCvComponent,
+    loadComponent: () =>
+      import('./cv/master-details-cv/master-details-cv.component').then(
+        (m) => m.MasterDetailsCvComponent,
+      ),
     children: [
-      { path: ':id', component: DetailsCvComponent },
+      {
+        path: ':id',
+        loadComponent: () =>
+          import('./cv/details-cv/details-cv.component').then(
+            (m) => m.DetailsCvComponent,
+          ),
+      },
     ],
   },
   {
