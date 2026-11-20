@@ -5,12 +5,10 @@ import {
   inject,
   signal,
 } from '@angular/core';
-
 import { httpResource } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
-
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
-import { debounceTime, distinctUntilChanged, map } from 'rxjs';
+import { debounceTime, distinctUntilChanged } from 'rxjs';
 
 import { Cv } from '../model/cv';
 import { CvService } from '../services/cv.service';
@@ -30,11 +28,13 @@ const MIN_LENGTH = 2;
 export class AutocompleteComponent {
   private readonly cvService = inject(CvService);
 
+  protected readonly minLength = MIN_LENGTH;
+
   protected readonly term = signal('');
+  protected readonly trimmedTerm = computed(() => this.term().trim());
 
   protected readonly debouncedTerm = toSignal(
-    toObservable(this.term).pipe(
-      map((value) => value.trim()),
+    toObservable(this.trimmedTerm).pipe(
       debounceTime(DEBOUNCE_MS),
       distinctUntilChanged(),
     ),
@@ -45,17 +45,18 @@ export class AutocompleteComponent {
 
   private readonly searchRequest = computed(() => {
     const name = this.debouncedTerm();
-
-    if (name.length < MIN_LENGTH) {
-      return undefined;
-    }
-
-    return this.cvService.getSearchRequest(name);
+    return name.length < MIN_LENGTH
+      ? undefined
+      : this.cvService.getSearchRequest(name);
   });
 
   protected readonly results = httpResource<Cv[]>(() => this.searchRequest(), {
     defaultValue: [],
   });
+
+  protected readonly cvs = computed<Cv[]>(() =>
+    this.results.hasValue() ? this.results.value() : [],
+  );
 
   protected onSearchChange(value: string): void {
     this.term.set(value);

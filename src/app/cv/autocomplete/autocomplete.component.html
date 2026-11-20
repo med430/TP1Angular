@@ -6,22 +6,22 @@
   (ngModelChange)="onSearchChange($event)"
 />
 
-@if (term().trim().length > 0 && term().trim().length < 2) {
-  <div class="text-muted mt-2">Saisissez au moins 2 caractères.</div>
+@if (trimmedTerm().length > 0 && trimmedTerm().length < minLength) {
+  <div class="text-muted mt-2">Saisissez au moins {{ minLength }} caractères.</div>
 }
 
 @if (results.isLoading()) {
   <div class="text-muted mt-2">Recherche en cours...</div>
 }
 
-@if (results.error(); as error) {
+@if (results.error()) {
   <div class="alert alert-danger mt-2" role="alert">
     Impossible de rechercher les CV.
   </div>
 }
 
 <div class="list-group mt-2">
-  @for (cv of results.value(); track cv.id) {
+  @for (cv of cvs(); track cv.id) {
     <button type="button" class="list-group-item list-group-item-action" (click)="select(cv)">
       <img
         class="rounded-circle"
@@ -33,7 +33,7 @@
       {{ cv.firstname }} {{ cv.name }}
     </button>
   } @empty {
-    @if (debouncedTerm().length >= 2 && !results.isLoading() && !results.error()) {
+    @if (debouncedTerm().length >= minLength && !results.isLoading() && !results.error()) {
       <div class="text-muted mt-2">Aucun CV trouvé.</div>
     }
   }
