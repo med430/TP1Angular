@@ -13,6 +13,22 @@ export const CV_ROUTES: Routes = [
     canActivate: [authGuard], // cette route affiche AddCvComponent mais seulement si le guard authGuard l'autorise çàd on branche le guard
   },
   {
+    path: 'list',
+    loadComponent: () =>
+      import('./master-details-cv/master-details-cv.component').then(
+        (m) => m.MasterDetailsCvComponent,
+      ),
+    children: [
+      {
+        path: ':id',
+        loadComponent: () =>
+          import('./details-cv/details-cv.component').then(
+            (m) => m.DetailsCvComponent,
+          ),
+      },
+    ],
+  },
+  {
     path: ':id',
     loadComponent: () =>
       import('./details-cv/details-cv.component').then(

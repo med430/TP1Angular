@@ -2,6 +2,7 @@ import {Component, ChangeDetectionStrategy, inject, effect, computed} from "@ang
 import { LoggerService } from "../../services/logger.service";
 import { ToastrService } from "ngx-toastr";
 import { CvService } from "../services/cv.service";
+import { Cv } from "../model/cv";
 import { ListComponent } from "../list/list.component";
 import { CvCardComponent } from "../cv-card/cv-card.component";
 import { EmbaucheComponent } from "../embauche/embauche.component";
@@ -19,7 +20,6 @@ export class CvComponent {
   private toastr = inject(ToastrService);
   private cvService = inject(CvService);
 
-  // la ressource, créée UNE fois, quand la page s'affiche
   private cvsResource = this.cvService.getCvsResource();
 
   readonly isLoading = this.cvsResource.isLoading;
@@ -41,5 +41,9 @@ export class CvComponent {
 
     this.logger.logger("je suis le cvComponent");
     this.toastr.info("Bienvenu dans notre CvTech");
+  }
+
+  selectCv(cv: Cv) {
+    this.cvService.selectCv(cv);
   }
 }

@@ -1,25 +1,15 @@
 <div class="row">
-  <!-- MASTER : la liste -->
-  <div class="col-4">
+  <div class="col-12" [class.col-md-5]="hasDetail()">
     @if (isLoading()) {
-      <p>Chargement…</p>
+      <div class="alert alert-info">Chargement...</div>
     }
-    <ul class="list-group">
-      @for (cv of cvs(); track cv.id) {
-        <li
-          class="list-group-item"
-          role="button"
-          [routerLink]="[cv.id]"
-          routerLinkActive="active"
-        >
-          {{ cv.firstname }} {{ cv.name }}
-        </li>
-      }
-    </ul>
+    <app-list [cvs]="cvs()" (selectCv)="onSelectCv($event)"></app-list>
   </div>
 
-  <!-- DETAIL : la route fille s'affiche ici -->
-  <div class="col-8">
-    <router-outlet></router-outlet>
+  <div class="col-12 col-md-7" [class.d-none]="!hasDetail()">
+    <router-outlet
+      (activate)="hasDetail.set(true)"
+      (deactivate)="onDetailClosed()"
+    ></router-outlet>
   </div>
 </div>
