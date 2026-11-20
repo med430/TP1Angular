@@ -17,29 +17,17 @@ export class CvService {
     new Cv(2, "skander", "sellaouti", "enfant", "       ", "1234", 4),
   ];
 
-  /** Server data as a resource (value, error, isLoading, reload) */
-  private cvsResource = httpResource<Cv[]>(() => API.cv, { defaultValue: [] });
+  /**
+   * Ressource de la liste des cvs
+   */
+  getCvsResource() {
+    return httpResource<Cv[]>(() => API.cv, { defaultValue: [] });
+  }
 
-  readonly isLoading = this.cvsResource.isLoading;
-
-  /** The API list, or the fake list if the server fails */
-  readonly cvs = computed<Cv[]>(() =>
-    this.cvsResource.error() ? this.fakeCvs : this.cvsResource.value()
-  );
 
   /** Selected CV: written only by the service, read by everyone */
   #selectedCv = signal<Cv | null>(null);
   readonly selectedCv = this.#selectedCv.asReadonly();
-
-  constructor() {
-    effect(() => {
-      if (this.cvsResource.error()) {
-        this.toastr.error(`
-          Attention!! Les données sont fictives, problème avec le serveur.
-          Veuillez contacter l'admin.`);
-      }
-    });
-  }
 
   /**
    * Resource for a single CV, refetched whenever id() changes.
@@ -53,9 +41,6 @@ export class CvService {
     this.#selectedCv.set(cv);
   }
 
-  reload() {
-    this.cvsResource.reload();
-  }
 
   getFakeCvs(): Cv[] {
     return this.fakeCvs;
@@ -65,13 +50,12 @@ export class CvService {
     return this.http.delete<any>(API.cv + id).pipe(
       tap(() => {
         if (this.#selectedCv()?.id === id) this.#selectedCv.set(null);
-        this.reload();
       })
     );
   }
 
   addCv(cv: Cv): Observable<Cv> {
-    return this.http.post<Cv>(API.cv, cv).pipe(tap(() => this.reload()));
+    return this.http.post<any>(API.cv, cv);
   }
 
   getCvById(id: number): Observable<Cv> {
