@@ -24,10 +24,10 @@ export class CvService {
     return httpResource<Cv[]>(() => API.cv, { defaultValue: [] });
   }
 
-
   /** Selected CV: written only by the service, read by everyone */
   #selectedCv = signal<Cv | null>(null);
   readonly selectedCv = this.#selectedCv.asReadonly();
+
 
   /**
    * Resource for a single CV, refetched whenever id() changes.
@@ -57,7 +57,6 @@ export class CvService {
   addCv(cv: Cv): Observable<Cv> {
     return this.http.post<any>(API.cv, cv);
   }
-
   getCvById(id: number): Observable<Cv> {
     return this.http.get<Cv>(API.cv + id);
   }
